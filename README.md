@@ -1,7 +1,4 @@
-﻿# Wikipedia Title Generation using Seq2Seq Models
-
-**NLP Assignment 2 — CS60075**
-Roll No: `25CS60R32`
+# Wikipedia Title Generation using Seq2Seq Models
 
 A Sequence-to-Sequence (Seq2Seq) model built with PyTorch that generates titles for Wikipedia articles from their body text — framed as an extreme document summarization problem.
 
@@ -12,8 +9,6 @@ A Sequence-to-Sequence (Seq2Seq) model built with PyTorch that generates titles 
 The project implements a family of RNN-based Seq2Seq models trained to predict article titles from article bodies on a Wikipedia dataset. It progressively improves over a baseline model using:
 
 - Pre-trained **GloVe embeddings**
-- A **Hierarchical Encoder** (word-level + sentence-level GRUs)
-- A **two-layer decoder** (Decoder2RNN)
 - **Beam search** decoding
 
 ---
@@ -24,14 +19,22 @@ The project implements a family of RNN-based Seq2Seq models trained to predict a
 NLP/
 ├── taskA.ipynb               # Task A: Dataset loading & preprocessing pipeline
 ├── taskB.ipynb               # Task B: Seq2Seq model training, improvements & evaluation
-├── Assignment_2_report.pdf   # Full report with results and discussion
-├── NLP-2026-Assignment2.pdf  # Original assignment specification
-├── assignment_text.txt       # Plain-text version of the assignment spec
-├── report_text.txt           # Plain-text version of the report
 └── .gitignore
 ```
 
 > **Note:** The dataset files (`train.csv`, `test.csv`) and saved model checkpoints are **not** included in this repository.
+
+## Dataset
+
+The data is a CSV of Wikipedia articles with a `title` column (the target) and a `text` column (the article body). Splits used:
+
+| Split | Articles |
+|-------|----------|
+| Train | 4,500 |
+| Validation | 500 |
+| Test | 100 |
+
+Test results are therefore measured on only 100 articles.
 
 ---
 
@@ -41,7 +44,7 @@ Loads the Wikipedia CSV dataset and builds a clean text pipeline:
 
 | Step | Description |
 |------|-------------|
-| Sampling | 5,000 articles randomly selected from ~14k training articles |
+| Data used | 5,000 training articles (`random_state=42`) |
 | Train/Val split | 4,500 for training, 500 for validation |
 | Lowercasing | All text converted to lowercase |
 | Non-ASCII removal | Removes characters outside the ASCII range |
@@ -70,35 +73,27 @@ Outputs three cleaned CSV files: `cleaned_train.csv`, `cleaned_val.csv`, `cleane
 | Improvement | Description |
 |-------------|-------------|
 | **GloVe Embeddings** | Pre-trained Wikipedia 6B vectors (300-d) loaded via `load_embeddings()` |
-| **HierEncoderRNN** | Word-level GRU → sentence-averaged embeddings → sentence-level GRU |
-| **Decoder2RNN** | Two stacked GRU layers in the decoder for richer sequence modeling |
 | **Beam Search** | Width-3 beam search replaces greedy decoding at inference time |
 
 ---
 
 ## Results
 
-### ROUGE & Accuracy Scores
+### ROUGE & Accuracy Scores (test set)
 
 | Model | ROUGE-1 | ROUGE-2 | ROUGE-L | Accuracy |
 |-------|---------|---------|---------|----------|
-| Base RNN | 0.400 | 0.090 | 0.400 | 0.150 |
-| + GloVe | 0.380 | 0.065 | 0.380 | 0.140 |
-| + HierEncoder | 0.290 | 0.045 | 0.290 | 0.040 |
-| + Decoder2RNN | **0.410** | **0.065** | **0.410** | **0.150** |
-| + Beam Search | 0.405 | 0.070 | 0.405 | 0.140 |
-| All Combined | 0.315 | 0.000 | 0.315 | 0.100 |
+| Base RNN (greedy) | 0.509 | 0.206 | 0.509 | 0.230 |
+| + GloVe | 0.492 | 0.179 | 0.492 | 0.190 |
+| + Beam Search | **0.527** | **0.208** | **0.527** | **0.230** |
 
 ### Training Time
 
 | Model | Time (s) |
 |-------|----------|
-| Base RNN | 120 |
-| + GloVe | 135 |
-| + HierEncoder | 150 |
-| + Decoder2RNN | 140 |
-| + Beam Search | 145 |
-| All Combined | 165 |
+| Base RNN | 131.4 |
+| + GloVe | 124.1 |
+| + Beam Search | 222.9 |
 
 ---
 
@@ -117,10 +112,8 @@ Outputs three cleaned CSV files: `cleaned_train.csv`, `cleaned_val.csv`, `cleane
 
 ## Key Findings
 
-- **Decoder2RNN** achieved the best individual performance, showing that increased decoder capacity helps title generation.
-- **Beam search** improves over greedy decoding by avoiding locally optimal but globally poor token choices.
-- The **Hierarchical Encoder** underperformed, likely due to information loss during sentence-level averaging.
-- **Combining all improvements** did not outperform individual ones — complex component interactions increase optimization difficulty.
+- **Beam search** gave the highest ROUGE-1 (0.527 vs 0.509 for greedy decoding), with ROUGE-2 and accuracy essentially unchanged. It increased training time because validation decoding runs every epoch.
+- **GloVe embeddings** did not improve over the randomly initialised baseline in this setup.
 
 ---
 
