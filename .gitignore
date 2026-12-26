@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local data and generated preprocessing outputs
+data/
+dataset/
+raw_dataset/
+cleaned_train.csv
+cleaned_val.csv
+cleaned_test.csv
+train.csv
+test.csv
+
+# GloVe embeddings (large external files)
+glove.6B.zip
+glove.6B.*.txt
+*.vec
+
+# Model checkpoints and training artifacts
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+models/
+
+# Generated experiment outputs (can be added separately if desired)
+taskB_tuning.csv
+taskB_results.csv
+taskB_results.png
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets and local environment configuration
+.env
+.env.*
